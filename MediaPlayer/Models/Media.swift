@@ -52,4 +52,12 @@ final class Media {
         durationSeconds: 3860,
         dateAdded: Date.now
     )
+    
+    func duration() -> String {
+        let formatter = DateComponentsFormatter()
+        formatter.allowedUnits = [.hour, .minute, .second]
+        formatter.zeroFormattingBehavior = .dropLeading
+
+        return formatter.string(from: self.durationSeconds ?? 0) ?? "0:00"
+    }
 }
