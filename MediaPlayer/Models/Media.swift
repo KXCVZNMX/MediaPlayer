@@ -1,0 +1,46 @@
+//
+//  Media.swift
+//  MediaPlayer
+//
+//  Created by Kevin Chen on 4/12/2026.
+//
+
+import Foundation
+import SwiftData
+
+enum MediaKind: String, Codable {
+    case audio
+    case video
+}
+
+@Model
+final class Media {
+    var id: UUID
+    var originalFilename: String
+    var title: String?
+    var kind: MediaKind
+    var durationSeconds: Double?
+    var thumbnailData: Data?
+    var dateAdded: Date
+    var isFavorite: Bool = false
+    
+    init(
+        id: UUID,
+        originalFilename: String,
+        title: String? = nil,
+        kind: MediaKind,
+        durationSeconds: Double? = nil,
+        thumbnailData: Data? = nil,
+        dateAdded: Date,
+        isFavorite: Bool = false
+    ) {
+        self.id = id
+        self.originalFilename = originalFilename
+        self.title = title
+        self.kind = kind
+        self.durationSeconds = durationSeconds
+        self.thumbnailData = thumbnailData
+        self.dateAdded = dateAdded
+        self.isFavorite = isFavorite
+    }
+}
