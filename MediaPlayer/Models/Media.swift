@@ -43,4 +43,13 @@ final class Media {
         self.dateAdded = dateAdded
         self.isFavorite = isFavorite
     }
+    
+    static var templateMedia = Media(
+        id: UUID(),
+        originalFilename: "Template Media",
+        title: "Template Media",
+        kind: .video,
+        durationSeconds: 3860,
+        dateAdded: Date.now
+    )
 }
