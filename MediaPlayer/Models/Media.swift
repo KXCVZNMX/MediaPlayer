@@ -7,6 +7,8 @@
 
 import Foundation
 import SwiftData
+import UIKit
+import SwiftUI
 
 enum MediaKind: String, Codable {
     case audio
@@ -44,14 +46,19 @@ final class Media {
         self.isFavorite = isFavorite
     }
     
-    static var templateMedia = Media(
-        id: UUID(),
-        originalFilename: "Template Media",
-        title: "Template Media",
-        kind: .video,
-        durationSeconds: 3860,
-        dateAdded: Date.now
-    )
+    static func makeTemplateMedia() -> Media {
+        let imageData = UIImage(named: "preview-media-row-thumbnail")?.jpegData(compressionQuality: 1.0)
+        
+        return Media(
+            id: UUID(),
+            originalFilename: "Template Media",
+            title: "Template Media",
+            kind: .video,
+            durationSeconds: 3860,
+            thumbnailData: imageData,
+            dateAdded: Date.now
+        )
+    }
     
     func duration() -> String {
         let formatter = DateComponentsFormatter()
@@ -59,5 +66,17 @@ final class Media {
         formatter.zeroFormattingBehavior = .dropLeading
 
         return formatter.string(from: self.durationSeconds ?? 0) ?? "0:00"
+    }
+    
+    func thumbnail() -> Image {
+        if kind == .audio {
+            return Image(systemName: "headphones")
+        }
+        
+        guard let thumbnailData, let uiImage = UIImage(data: thumbnailData) else {
+            return Image(systemName: "photo")
+        }
+
+        return Image(uiImage: uiImage)
     }
 }
