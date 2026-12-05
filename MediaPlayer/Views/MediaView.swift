@@ -11,8 +11,8 @@ import SwiftData
 private enum ViewState {
     case loading
     case empty
-    case noAudio
-    case noVideo
+    case onlyAudio
+    case onlyVideo
     case normal
 }
 
@@ -42,11 +42,11 @@ struct MediaView: View {
     var body: some View {
         List {
             if viewState != .empty {
-                if viewState != .noVideo {
+                if viewState == .onlyVideo {
                     MediasSectionView(title: "Video", medias: videoMedias)
                 }
                 
-                if viewState != .noAudio {
+                if viewState == .onlyAudio {
                     MediasSectionView(title: "Audio", medias: audioMedias)
                 }
             }
@@ -86,9 +86,9 @@ struct MediaView: View {
             if mediaCount.count() == 0 {
                 viewState = .empty
             } else if mediaCount.videos == 0 {
-                viewState = .noVideo
+                viewState = .onlyAudio
             } else if mediaCount.audios == 0 {
-                viewState = .noAudio
+                viewState = .onlyVideo
             } else {
                 viewState = .normal
             }
