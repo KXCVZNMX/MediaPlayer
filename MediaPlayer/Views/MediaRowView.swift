@@ -7,7 +7,7 @@
 
 import SwiftUI
 
-struct MediasRowView: View {
+struct MediaRowView: View {
     let media: Media
     
     var body: some View {
@@ -34,6 +34,6 @@ struct MediasRowView: View {
 }
 
 #Preview {
-    MediasRowView(media: Media.makeTemplateMedia())
+    MediaRowView(media: Media.makeTemplateMedia())
         .preferredColorScheme(.dark)
 }

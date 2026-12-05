@@ -44,11 +44,11 @@ struct MediaView: View {
         List {
             if viewState != .empty {
                 if viewState == .onlyVideo {
-                    MediasSectionView(title: "Video", medias: videoMedias) { mediaToEdit = $0 }
+                    MediaSectionView(title: "Video", medias: videoMedias) { mediaToEdit = $0 }
                 }
                 
                 if viewState == .onlyAudio {
-                    MediasSectionView(title: "Audio", medias: audioMedias) { mediaToEdit = $0 }
+                    MediaSectionView(title: "Audio", medias: audioMedias) { mediaToEdit = $0 }
                 }
             }
         }

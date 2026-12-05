@@ -8,7 +8,7 @@
 import SwiftUI
 import SwiftData
 
-struct MediasSectionView: View {
+struct MediaSectionView: View {
     let title: String
     let medias: [Media]
     let onEdit: (Media) -> Void
@@ -18,7 +18,7 @@ struct MediasSectionView: View {
     var body: some View {
         Section {
             ForEach(medias) { media in
-                MediasRowView(media: media)
+                MediaRowView(media: media)
                     .listRowSeparator(.hidden)
                     .contextMenu {
                         // TODO: Preview? Extra metadata?
