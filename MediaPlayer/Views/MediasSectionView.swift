@@ -11,6 +11,7 @@ import SwiftData
 struct MediasSectionView: View {
     let title: String
     let medias: [Media]
+    let onEdit: (Media) -> Void
     
     @Environment(\.modelContext) private var modelContext
     
@@ -30,7 +31,7 @@ struct MediasSectionView: View {
                         }
                         
                         Button {
-                            // TODO: EDIT FUNCTION
+                            onEdit(media)
                         } label: {
                             Label("Edit", systemImage: "pencil")
                         }

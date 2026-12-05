@@ -30,6 +30,7 @@ struct MediaView: View {
     @Query private var medias: [Media]
     
     @State private var viewState: ViewState = .empty
+    @State private var mediaToEdit: Media?
     
     var videoMedias: [Media] {
         medias.filter { $0.kind == .video }
@@ -43,11 +44,11 @@ struct MediaView: View {
         List {
             if viewState != .empty {
                 if viewState == .onlyVideo {
-                    MediasSectionView(title: "Video", medias: videoMedias)
+                    MediasSectionView(title: "Video", medias: videoMedias) { mediaToEdit = $0 }
                 }
                 
                 if viewState == .onlyAudio {
-                    MediasSectionView(title: "Audio", medias: audioMedias)
+                    MediasSectionView(title: "Audio", medias: audioMedias) { mediaToEdit = $0 }
                 }
             }
         }
@@ -70,6 +71,9 @@ struct MediaView: View {
                     Text("Newly added media will be listed here")
                 }
             }
+        }
+        .sheet(item: $mediaToEdit) { media in
+            MediaEditView(media)
         }
         .onChange(
             of: MediaCount(
