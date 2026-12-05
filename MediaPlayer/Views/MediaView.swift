@@ -43,27 +43,11 @@ struct MediaView: View {
         List {
             if viewState != .empty {
                 if viewState != .noVideo {
-                    Section {
-                        ForEach(videoMedias) { media in
-                            MediasRowView(media: media)
-                                .listRowSeparator(.hidden)
-                        }
-                        .onDelete(perform: deleteItems)
-                    } header: {
-                        Text("Video")
-                    }
+                    MediasSectionView(title: "Video", medias: videoMedias)
                 }
                 
                 if viewState != .noAudio {
-                    Section {
-                        ForEach(audioMedias) { media in
-                            MediasRowView(media: media)
-                                .listRowSeparator(.hidden)
-                        }
-                        .onDelete(perform: deleteItems)
-                    } header: {
-                        Text("Audio")
-                    }
+                    MediasSectionView(title: "Audio", medias: audioMedias)
                 }
             }
         }
@@ -114,14 +98,6 @@ struct MediaView: View {
         withAnimation {
             let newItem = Media.makeTemplateMedia()
             modelContext.insert(newItem)
-        }
-    }
-
-    private func deleteItems(offsets: IndexSet) {
-        withAnimation {
-            for index in offsets {
-                modelContext.delete(medias[index])
-            }
         }
     }
 }
