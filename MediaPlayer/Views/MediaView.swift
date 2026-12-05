@@ -15,7 +15,6 @@ struct MediaView: View {
     var body: some View {
         NavigationStack {
             List {
-                // TODO: Make this into folders seperation (folders = playlist?)
                 Section {
                     ForEach(medias) { media in
                         MediasRowView(media: media)
