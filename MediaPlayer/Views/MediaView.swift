@@ -12,17 +12,35 @@ struct MediaView: View {
     @Environment(\.modelContext) private var modelContext
     @Query private var medias: [Media]
     
+    var videoMedias: [Media] {
+        medias.filter { $0.kind == .video }
+    }
+    
+    var audioMedias: [Media] {
+        medias.filter { $0.kind == .audio }
+    }
+    
     var body: some View {
         NavigationStack {
             List {
                 Section {
-                    ForEach(medias) { media in
+                    ForEach(videoMedias) { media in
                         MediasRowView(media: media)
                             .listRowSeparator(.hidden)
                     }
                     .onDelete(perform: deleteItems)
                 } header: {
-                    Text("Template Section")
+                    Text("Video")
+                }
+                
+                Section {
+                    ForEach(audioMedias) { media in
+                        MediasRowView(media: media)
+                            .listRowSeparator(.hidden)
+                    }
+                    .onDelete(perform: deleteItems)
+                } header: {
+                    Text("Audio")
                 }
             }
             .toolbar {
@@ -53,4 +71,10 @@ struct MediaView: View {
             }
         }
     }
+}
+
+#Preview {
+    MediaView()
+        .modelContainer(for: Media.self, inMemory: true)
+        .preferredColorScheme(.dark)
 }
