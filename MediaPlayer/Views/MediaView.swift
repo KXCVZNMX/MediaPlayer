@@ -41,13 +41,7 @@ struct MediaView: View {
     
     var body: some View {
         List {
-            if viewState == .empty {
-                ContentUnavailableView {
-                    Label("No Media Yet", systemImage: "questionmark.video")
-                }
-                .listRowBackground(Color.clear)
-                .listRowSeparator(.hidden)
-            } else {
+            if viewState != .empty {
                 if viewState != .noVideo {
                     Section {
                         ForEach(videoMedias) { media in
@@ -84,6 +78,15 @@ struct MediaView: View {
             }
         }
         .navigationTitle(Text("Media"))
+        .overlay {
+            if viewState == .empty {
+                ContentUnavailableView {
+                    Label("No Media Yet", systemImage: "questionmark.video")
+                } description: {
+                    Text("Newly added media will be listed here")
+                }
+            }
+        }
         .onChange(
             of: MediaCount(
                 videos: videoMedias.count,
