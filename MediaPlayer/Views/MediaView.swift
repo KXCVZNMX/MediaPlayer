@@ -8,9 +8,28 @@
 import SwiftUI
 import SwiftData
 
+private enum ViewState {
+    case loading
+    case empty
+    case noAudio
+    case noVideo
+    case normal
+}
+
+private struct MediaCount: Equatable {
+    let videos: Int
+    let audios: Int
+    
+    func count() -> Int {
+        return videos + audios
+    }
+}
+
 struct MediaView: View {
     @Environment(\.modelContext) private var modelContext
     @Query private var medias: [Media]
+    
+    @State private var viewState: ViewState = .empty
     
     var videoMedias: [Media] {
         medias.filter { $0.kind == .video }
@@ -21,42 +40,73 @@ struct MediaView: View {
     }
     
     var body: some View {
-        NavigationStack {
-            List {
-                Section {
-                    ForEach(videoMedias) { media in
-                        MediasRowView(media: media)
-                            .listRowSeparator(.hidden)
+        List {
+            if viewState == .empty {
+                ContentUnavailableView {
+                    Label("No Media Yet", systemImage: "questionmark.video")
+                }
+                .listRowBackground(Color.clear)
+                .listRowSeparator(.hidden)
+            } else {
+                if viewState != .noVideo {
+                    Section {
+                        ForEach(videoMedias) { media in
+                            MediasRowView(media: media)
+                                .listRowSeparator(.hidden)
+                        }
+                        .onDelete(perform: deleteItems)
+                    } header: {
+                        Text("Video")
                     }
-                    .onDelete(perform: deleteItems)
-                } header: {
-                    Text("Video")
                 }
                 
-                Section {
-                    ForEach(audioMedias) { media in
-                        MediasRowView(media: media)
-                            .listRowSeparator(.hidden)
-                    }
-                    .onDelete(perform: deleteItems)
-                } header: {
-                    Text("Audio")
-                }
-            }
-            .toolbar {
-                ToolbarItem(placement: .navigationBarTrailing) {
-                    EditButton()
-                }
-                ToolbarItem {
-                    Button(action: addItem) {
-                        Label("Add Media", systemImage: "plus")
+                if viewState != .noAudio {
+                    Section {
+                        ForEach(audioMedias) { media in
+                            MediasRowView(media: media)
+                                .listRowSeparator(.hidden)
+                        }
+                        .onDelete(perform: deleteItems)
+                    } header: {
+                        Text("Audio")
                     }
                 }
             }
-            .navigationTitle(Text("Media"))
+        }
+        .toolbar {
+            ToolbarItem(placement: .topBarTrailing) {
+                EditButton()
+            }
+            ToolbarItem {
+                Button(action: addItem) {
+                    Label("Add Media", systemImage: "plus")
+                }
+            }
+        }
+        .navigationTitle(Text("Media"))
+        .onChange(
+            of: MediaCount(
+                videos: videoMedias.count,
+                audios: audioMedias.count
+            ),
+            initial: true
+        ) {
+            let mediaCount = MediaCount(
+                videos: videoMedias.count,
+                audios: audioMedias.count
+            )
+            
+            if mediaCount.count() == 0 {
+                viewState = .empty
+            } else if mediaCount.videos == 0 {
+                viewState = .noVideo
+            } else if mediaCount.audios == 0 {
+                viewState = .noAudio
+            } else {
+                viewState = .normal
+            }
         }
     }
-    
     private func addItem() {
         withAnimation {
             let newItem = Media.makeTemplateMedia()
@@ -74,7 +124,9 @@ struct MediaView: View {
 }
 
 #Preview {
-    MediaView()
-        .modelContainer(for: Media.self, inMemory: true)
-        .preferredColorScheme(.dark)
+    NavigationStack {
+        MediaView()
+            .modelContainer(for: Media.self, inMemory: true)
+            .preferredColorScheme(.dark)
+    }
 }
