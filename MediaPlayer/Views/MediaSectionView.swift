@@ -55,6 +55,7 @@ struct MediaSectionView: View {
 
     private func delete(_ media: Media) {
         withAnimation {
+            try? FileManager.default.removeItem(at: media.fileURL)
             modelContext.delete(media)
         }
     }

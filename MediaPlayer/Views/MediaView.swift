@@ -7,6 +7,7 @@
 
 import SwiftUI
 import SwiftData
+import UniformTypeIdentifiers
 
 private enum ViewState {
     case loading
@@ -32,6 +33,9 @@ struct MediaView: View {
     @State private var viewState: ViewState = .empty
     @State private var mediaToEdit: Media?
     
+    @State private var showFileImporter = false
+    @State private var showPhotoImporter = false
+    
     var videoMedias: [Media] {
         medias.filter { $0.kind == .video }
     }
@@ -53,12 +57,21 @@ struct MediaView: View {
             }
         }
         .toolbar {
-            ToolbarItem(placement: .topBarTrailing) {
-                EditButton()
-            }
             ToolbarItem {
-                Button(action: addItem) {
-                    Label("Add Media", systemImage: "plus")
+                Menu {
+                    Button {
+                        showFileImporter = true
+                    } label: {
+                        Label("Import From Files", systemImage: "folder")
+                    }
+                    
+                    Button {
+                        // TODO: importPhotos
+                    } label: {
+                        Label("Import From Photos", systemImage: "photo.on.rectangle")
+                    }
+                } label: {
+                    Label("Import Media", systemImage: "plus")
                 }
             }
         }
@@ -97,11 +110,57 @@ struct MediaView: View {
                 viewState = .normal
             }
         }
+        .fileImporter(
+            isPresented: $showFileImporter,
+            allowedContentTypes: [.audio, .movie],
+            allowsMultipleSelection: true
+        ) { result in
+            switch result {
+            case .success(let urls):
+                for url in urls { importFile(at: url) }
+            case .failure(let error):
+                print("Import failed: \(error.localizedDescription)")
+            }
+        }
     }
+    
     private func addItem() {
         withAnimation {
             let newItem = Media.makeTemplateMedia()
             modelContext.insert(newItem)
+        }
+    }
+    
+    private func importFile(at url: URL) {
+        guard url.startAccessingSecurityScopedResource() else { return }
+        let itemUUID = UUID()
+        
+        let destination = URL.documentsDirectory
+            .appending(path: "\(itemUUID.uuidString).\(url.pathExtension)")
+        
+        do {
+            try FileManager.default.copyItem(at: url, to: destination)
+            
+            let type = try? url.resourceValues(forKeys: [.contentTypeKey]).contentType
+            let kind: MediaKind = (type?.conforms(to: .audio) == true) ? .audio : .video
+            
+            let media = Media(
+                id: itemUUID,
+                originalFilename: url.lastPathComponent,
+                fileExtension: url.pathExtension,
+                kind: kind,
+                dateAdded: Date.now
+            )
+            
+            modelContext.insert(media)
+            
+            Task {
+                let metadata = await MediaMetadataLoader.load(for: destination, kind: kind)
+                media.durationSeconds = metadata.duration
+                media.thumbnailData = metadata.thumbnailData
+            }
+        } catch {
+            print("Copy failed: \(error.localizedDescription)")
         }
     }
 }
